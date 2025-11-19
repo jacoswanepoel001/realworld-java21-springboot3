@@ -18,7 +18,8 @@ public record ArticleResponse(
         LocalDateTime updatedAt,
         boolean favorited,
         int favoritesCount,
-        ProfileResponse author) {
+        ProfileResponse author,
+        String coverImageUrl) {
     public ArticleResponse(ArticleDetails articleDetails) {
         this(
                 articleDetails.article(),
@@ -38,6 +39,7 @@ public record ArticleResponse(
                 article.getUpdatedAt(),
                 favorited,
                 favoritesCount,
-                ProfileResponse.from(article.getAuthor(), false));
+                ProfileResponse.from(article.getAuthor(), false),
+                article.getCoverImageUrl());
     }
 }

@@ -42,7 +42,7 @@ class ArticleCommentServiceTest {
     @BeforeEach
     void setUp() {
         author = new TestUser(UUID.randomUUID(), "author", "author", "password");
-        article = new TestArticle(1, author, "title", "description", "body");
+        article = new TestArticle(1, author, "title", "description", "body", "coverImageUrl");
         commenter = new TestUser(UUID.randomUUID(), "commenter", "commenter", "password");
     }
 

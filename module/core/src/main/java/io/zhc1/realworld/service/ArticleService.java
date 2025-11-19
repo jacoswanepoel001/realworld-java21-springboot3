@@ -88,6 +88,9 @@ public class ArticleService {
      * @return Returns the written article
      */
     public Article write(Article article, Collection<Tag> tags) {
+        if (tags == null || tags.isEmpty()) {
+            throw new IllegalArgumentException("Article must have at least one tag.");
+        }
         if (articleRepository.existsBy(article.getTitle())) {
             throw new IllegalArgumentException("title is already exists.");
         }

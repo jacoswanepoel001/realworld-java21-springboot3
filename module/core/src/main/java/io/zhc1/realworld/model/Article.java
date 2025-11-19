@@ -46,6 +46,9 @@ public class Article {
     @Column(length = 1_000, nullable = false)
     private String content;
 
+    @Column(name = "cover_image_url")
+    private String coverImageUrl;
+
     @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private final Set<ArticleTag> articleTags = new HashSet<>();
 
@@ -58,7 +61,7 @@ public class Article {
         return title.toLowerCase().replaceAll("\\s+", "-");
     }
 
-    public Article(User author, String title, String description, String content) {
+    public Article(User author, String title, String description, String content, String coverImageUrl) {
         if (author == null || author.getId() == null) {
             throw new IllegalArgumentException("author is null or unknown user.");
         }
@@ -77,6 +80,7 @@ public class Article {
         this.title = title;
         this.description = description;
         this.content = content;
+        this.coverImageUrl = coverImageUrl;
     }
 
     public boolean isNotAuthor(User author) {
