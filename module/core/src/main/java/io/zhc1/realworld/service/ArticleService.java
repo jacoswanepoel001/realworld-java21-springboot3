@@ -151,6 +151,23 @@ public class ArticleService {
     }
 
     /**
+     * Edit article cover image URL.
+     *
+     * @param requester user who requested
+     * @param article article
+     * @param coverImageUrl new cover image URL
+     * @return Returns the edited article
+     */
+    public Article editCoverImageUrl(User requester, Article article, String coverImageUrl) {
+        if (article.isNotAuthor(requester)) {
+            throw new IllegalArgumentException("you can't edit articles written by others.");
+        }
+
+        article.setCoverImageUrl(coverImageUrl);
+        return articleRepository.save(article);
+    }
+
+    /**
      * Delete article.
      *
      * @param requester user who requested

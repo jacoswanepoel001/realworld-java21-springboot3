@@ -46,6 +46,10 @@ public class Article {
     @Column(length = 1_000, nullable = false)
     private String content;
 
+    @Column(name = "cover_image_url", length = 500)
+    private String coverImageUrl;
+
+
     @OneToMany(mappedBy = "article", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private final Set<ArticleTag> articleTags = new HashSet<>();
 
@@ -59,6 +63,10 @@ public class Article {
     }
 
     public Article(User author, String title, String description, String content) {
+        this(author, title, description, content, null);
+    }
+
+    public Article(User author, String title, String description, String content, String coverImageUrl) {
         if (author == null || author.getId() == null) {
             throw new IllegalArgumentException("author is null or unknown user.");
         }
@@ -77,6 +85,7 @@ public class Article {
         this.title = title;
         this.description = description;
         this.content = content;
+        this.coverImageUrl = (coverImageUrl != null && !coverImageUrl.isBlank()) ? coverImageUrl : null;
     }
 
     public boolean isNotAuthor(User author) {
@@ -108,6 +117,15 @@ public class Article {
         }
 
         this.content = content;
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public void setCoverImageUrl(String coverImageUrl) {
+        if (coverImageUrl != null && coverImageUrl.isBlank()) {
+            this.coverImageUrl = null;
+        } else {
+            this.coverImageUrl = coverImageUrl;
+        }
         this.updatedAt = LocalDateTime.now();
     }
 

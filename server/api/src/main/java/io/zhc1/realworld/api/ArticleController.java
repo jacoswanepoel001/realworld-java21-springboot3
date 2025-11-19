@@ -38,12 +38,15 @@ class ArticleController implements AuthenticationAwareMixin {
     @PostMapping("/api/articles")
     SingleArticleResponse postArticle(AuthToken authorsToken, @RequestBody WriteArticleRequest request) {
         var author = userService.getUser(authorsToken.userId());
+
         var article = articleService.write(
                 new Article(
                         author,
                         request.article().title(),
                         request.article().description(),
-                        request.article().body()),
+                        request.article().body(),
+                        request.article().coverImageUrl()      // 👈 new ctor arg
+                ),
                 request.tags());
 
         var favoritesCount = 0;
@@ -88,18 +91,21 @@ class ArticleController implements AuthenticationAwareMixin {
         var article = articleService.getArticle(slug);
 
         if (request.article().title() != null) {
-            article =
-                    articleService.editTitle(author, article, request.article().title());
+            article = articleService.editTitle(author, article, request.article().title());
         }
 
         if (request.article().description() != null) {
-            article = articleService.editDescription(
-                    author, article, request.article().description());
+            article = articleService.editDescription(author, article, request.article().description());
         }
 
         if (request.article().body() != null) {
-            article = articleService.editContent(
-                    author, article, request.article().body());
+            article = articleService.editContent(author, article, request.article().body());
+        }
+
+        // 👇 new block: update cover image URL when provided
+        if (request.article().coverImageUrl() != null) {
+            article = articleService.editCoverImageUrl(
+                    author, article, request.article().coverImageUrl());
         }
 
         return new SingleArticleResponse(articleService.getArticleDetails(author, article));

@@ -8,6 +8,7 @@ create table article
     slug        varchar(50)   not null unique,
     title       varchar(50)   not null unique,
     content     varchar(1000) not null,
+    cover_image_url varchar(500),
     primary key (id)
 );
 

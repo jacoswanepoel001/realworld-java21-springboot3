@@ -11,5 +11,5 @@ public record WriteArticleRequest(Params article) {
         return article.tagList.stream().map(Tag::new).collect(Collectors.toSet());
     }
 
-    public record Params(String title, String description, String body, List<String> tagList) {}
+public record Params(String title, String description, String body, String coverImageUrl, List<String> tagList) {}
 }
