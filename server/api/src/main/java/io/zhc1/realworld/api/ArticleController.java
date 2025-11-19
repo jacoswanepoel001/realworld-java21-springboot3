@@ -43,7 +43,8 @@ class ArticleController implements AuthenticationAwareMixin {
                         author,
                         request.article().title(),
                         request.article().description(),
-                        request.article().body()),
+                        request.article().body(),
+                        request.article().coverImageUrl()),
                 request.tags());
 
         var favoritesCount = 0;
