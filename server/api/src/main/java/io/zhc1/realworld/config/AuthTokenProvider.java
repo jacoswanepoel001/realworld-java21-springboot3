@@ -14,6 +14,8 @@ import io.zhc1.realworld.model.User;
 @Component
 @RequiredArgsConstructor
 public final class AuthTokenProvider {
+    private static final long TOKEN_EXPIRATION_SECONDS = 600; // 10 minutes
+
     private final JwtEncoder jwtEncoder;
 
     public String createAuthToken(User user) {
@@ -26,7 +28,7 @@ public final class AuthTokenProvider {
                 .encode(JwtEncoderParameters.from(JwtClaimsSet.builder()
                         .issuer("https://realworld.io")
                         .issuedAt(now)
-                        .expiresAt(now.plusSeconds(300))
+                        .expiresAt(now.plusSeconds(TOKEN_EXPIRATION_SECONDS))
                         .subject(user.getId().toString())
                         .build()))
                 .getTokenValue();
