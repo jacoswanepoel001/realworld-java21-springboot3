@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.any;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -71,7 +70,7 @@ class ArticleServiceTest {
     void whenGetArticleWithExistingSlug_thenShouldReturnArticle() {
         // given
         String slug = "test-article";
-        Article expectedArticle = new Article(testUser1, "title", "desc", "content");
+        Article expectedArticle = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         when(articleRepository.findBySlug(slug)).thenReturn(Optional.of(expectedArticle));
 
         // when
@@ -101,7 +100,7 @@ class ArticleServiceTest {
     void whenGetArticlesWithFacets_thenShouldReturnExpectedArticleDetails() {
         // given
         ArticleFacets facets = new ArticleFacets(1, 5);
-        Article article = new Article(testUser1, "title", "desc", "content");
+        Article article = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         ArticleDetails expectedDetails = ArticleDetails.unauthenticated(article, 0);
         List<ArticleDetails> expectedDetailsList = List.of(expectedDetails);
         when(articleRepository.findAll(facets)).thenReturn(List.of(article));
@@ -120,7 +119,7 @@ class ArticleServiceTest {
         // given
         User requester = new User("requesterEmail", "requesterUsername", "requesterPassword");
         ArticleFacets facets = new ArticleFacets(1, 5);
-        Article article = new Article(testUser1, "title", "desc", "content");
+        Article article = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         ArticleDetails expectedDetails = ArticleDetails.unauthenticated(article, 0);
         List<ArticleDetails> expectedDetailsList = List.of(expectedDetails);
         when(articleRepository.findAll(facets)).thenReturn(List.of(article));
@@ -138,7 +137,7 @@ class ArticleServiceTest {
     void whenGetArticlesWithValidParameters_thenShouldReturnArticles() {
         // given
         ArticleFacets facets = new ArticleFacets(1, 10);
-        Article article = new Article(testUser1, "title", "bef", "content");
+        Article article = new Article(testUser1, "title", "bef", "content", "coverImageUrl");
         ArticleDetails articleDetails = ArticleDetails.unauthenticated(article, 0);
         List<ArticleDetails> expectedArticleDetailsList = List.of(articleDetails);
         when(articleRepository.findAll(facets)).thenReturn(List.of(article));
@@ -172,7 +171,7 @@ class ArticleServiceTest {
     @DisplayName("Get feeds with user and facets should return expected article details")
     void whenGetFeedsWithUserAndFacets_thenShouldReturnExpectedArticleDetails() {
         ArticleFacets facets = new ArticleFacets(1, 5);
-        Article article = new Article(testUser1, "title", "desc", "content");
+        Article article = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         ArticleDetails expectedDetails = ArticleDetails.unauthenticated(article, 0);
         List<ArticleDetails> expectedDetailsList = List.of(expectedDetails);
         when(userRelationshipRepository.findByFollower(testUser2))
@@ -207,7 +206,7 @@ class ArticleServiceTest {
     @DisplayName("Write article should succeed with valid inputs")
     void whenWriteArticleWithValidInputs_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         Set<Tag> tags = new HashSet<>(List.of(new Tag("tag1"), new Tag("tag2")));
         when(articleRepository.existsBy(article.getTitle())).thenReturn(false);
         when(articleRepository.save(article, tags)).thenReturn(article);
@@ -221,26 +220,21 @@ class ArticleServiceTest {
     }
 
     @Test
-    @DisplayName("Write article should succeed with null tags")
+    @DisplayName("Write article should fail with null tags")
     void whenWriteArticleWithNullTags_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
-        when(articleRepository.existsBy(article.getTitle())).thenReturn(false);
-        when(articleRepository.save(eq(article), any(Collection.class))).thenReturn(article);
-
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         // when
-        Article returnedArticle = sut.write(article, null);
-
+        assertThrows(IllegalArgumentException.class, () -> sut.write(article, null));
         // then
-        assertEquals(article, returnedArticle);
-        verify(articleRepository).save(eq(article), any(Collection.class));
+        verify(articleRepository, never()).save(any(Article.class), any(Collection.class));
     }
 
     @Test
     @DisplayName("Write article should throw exception when title already exists")
     void whenWriteArticleWithExistingTitle_thenShouldThrowException() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         Set<Tag> tags = new HashSet<>(List.of(new Tag("tag1"), new Tag("tag2")));
         when(articleRepository.existsBy(article.getTitle())).thenReturn(true);
 
@@ -255,7 +249,7 @@ class ArticleServiceTest {
     @DisplayName("Edit description should succeed with valid inputs")
     void whenEditDescriptionWithValidInputs_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         String newDescription = "new_description";
         when(articleRepository.save(article)).thenReturn(article);
 
@@ -271,7 +265,7 @@ class ArticleServiceTest {
     @DisplayName("Edit description should throw exception when user is not the author")
     void whenEditDescriptionByNonAuthor_thenShouldThrowException() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         String newDescription = "new_description";
 
         // when
@@ -285,7 +279,7 @@ class ArticleServiceTest {
     @DisplayName("Edit content should succeed with valid inputs")
     void whenEditContentWithValidInputs_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         String newContent = "new_content";
         when(articleRepository.save(article)).thenReturn(article);
 
@@ -301,7 +295,7 @@ class ArticleServiceTest {
     @DisplayName("Edit content should throw exception when user is not the author")
     void whenEditContentByNonAuthor_thenShouldThrowException() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         String newContent = "new_content";
 
         // when && then
@@ -312,7 +306,7 @@ class ArticleServiceTest {
     @DisplayName("Delete article should succeed when user is the author")
     void whenDeleteArticleByAuthor_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         doNothing().when(articleRepository).delete(article);
 
         // when & then
@@ -324,7 +318,7 @@ class ArticleServiceTest {
     @DisplayName("Delete article should throw exception when user is not the author")
     void whenDeleteArticleByNonAuthor_thenShouldThrowException() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
 
         // when & then
         assertThrows(IllegalArgumentException.class, () -> sut.delete(testUser2, article));
@@ -335,7 +329,7 @@ class ArticleServiceTest {
     @DisplayName("Is favorite should return true when favorite exists")
     void whenIsFavoriteAndFavoriteExists_thenShouldReturnTrue() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(true);
 
         // when
@@ -350,7 +344,7 @@ class ArticleServiceTest {
     @DisplayName("Is favorite should return false when favorite does not exist")
     void whenIsFavoriteAndFavoriteDoesNotExist_thenShouldReturnFalse() {
         // given
-        Article article = new Article(testUser1, "title1", "desc1", "content1");
+        Article article = new Article(testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(false);
 
         // when
@@ -365,7 +359,7 @@ class ArticleServiceTest {
     @DisplayName("Favorite article should succeed when not already favorited")
     void whenFavoriteArticleNotAlreadyFavorited_thenShouldSucceed() {
         // given
-        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1");
+        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(false);
         doNothing().when(articleFavoriteRepository).save(any(ArticleFavorite.class));
 
@@ -379,7 +373,7 @@ class ArticleServiceTest {
     @DisplayName("Favorite article should throw exception when already favorited")
     void whenFavoriteArticleAlreadyFavorited_thenShouldThrowException() {
         // given
-        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1");
+        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(true);
 
         // when & then
@@ -392,7 +386,7 @@ class ArticleServiceTest {
     @DisplayName("Unfavorite article should succeed when already favorited")
     void whenUnfavoriteArticleAlreadyFavorited_thenShouldSucceed() {
         // given
-        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1");
+        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(true);
         doNothing().when(articleFavoriteRepository).deleteBy(testUser1, article);
 
@@ -406,7 +400,7 @@ class ArticleServiceTest {
     @DisplayName("Unfavorite article should throw exception when not favorited")
     void whenUnfavoriteArticleNotFavorited_thenShouldThrowException() {
         // given
-        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1");
+        Article article = new TestArticle(1, testUser1, "title1", "desc1", "content1", "coverImageUrl");
         when(articleFavoriteRepository.existsBy(testUser1, article)).thenReturn(false);
 
         // when & then
@@ -420,7 +414,7 @@ class ArticleServiceTest {
     void whenGetArticleDetailsForLoggedInUser_thenShouldSucceed() {
         // given
         User requester = new User("requesterEmail", "requesterUsername", "requesterPassword");
-        Article article = new Article(testUser1, "title", "desc", "content");
+        Article article = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         ArticleDetails expectedDetails = ArticleDetails.unauthenticated(article, 0);
         when(articleRepository.findArticleDetails(requester, article)).thenReturn(expectedDetails);
 
@@ -436,7 +430,7 @@ class ArticleServiceTest {
     @DisplayName("Get article details should succeed for non-logged in user")
     void whenGetArticleDetailsForNonLoggedInUser_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title", "desc", "content");
+        Article article = new Article(testUser1, "title", "desc", "content", "coverImageUrl");
         ArticleDetails expectedDetails = ArticleDetails.unauthenticated(article, 0);
         when(articleRepository.findArticleDetails(article)).thenReturn(expectedDetails);
 
@@ -452,7 +446,7 @@ class ArticleServiceTest {
     @DisplayName("Edit title should succeed with valid inputs")
     void whenEditTitleWithValidInputs_thenShouldSucceed() {
         // given
-        Article article = new Article(testUser1, "title", "description", "content");
+        Article article = new Article(testUser1, "title", "description", "content", "coverImageUrl");
         String newTitle = "new_title";
         when(articleRepository.existsBy(newTitle)).thenReturn(false);
         when(articleRepository.save(article)).thenReturn(article);
@@ -469,7 +463,7 @@ class ArticleServiceTest {
     @DisplayName("Edit title should throw exception when user is not the author")
     void whenEditTitleByNonAuthor_thenShouldThrowException() {
         // given
-        Article article = new Article(testUser1, "title", "description", "content");
+        Article article = new Article(testUser1, "title", "description", "content", "coverImageUrl");
         String newTitle = "new_title";
 
         // when
@@ -484,7 +478,7 @@ class ArticleServiceTest {
     void whenEditTitleWithExistingTitle_thenShouldThrowException() {
         // given
         String newTitle = "new_title";
-        Article article = new Article(testUser1, "title", "description", "content");
+        Article article = new Article(testUser1, "title", "description", "content", "coverImageUrl");
         when(articleRepository.existsBy(newTitle)).thenReturn(true);
 
         // when
